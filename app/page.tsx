@@ -1,8 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, FolderOpen, Grid3X3, ImageIcon, RefreshCw, SlidersHorizontal, Upload, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, FolderOpen, Grid3X3, ImageIcon, RefreshCw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import type { ChangeEvent } from "react";
 import type { LightTypeEntry, ResultEntry, SceneEntry, StudyIndex } from "./types";
 
 const ASSET_PREFIX = "/api/asset/";
@@ -17,11 +16,6 @@ type FolderListing = {
   parent: string | null;
   directories: FolderEntry[];
   isSyntheticCt: boolean;
-  error?: string;
-};
-
-type UploadResponse = {
-  root?: string;
   error?: string;
 };
 
@@ -134,7 +128,6 @@ export default function Home() {
   const [folderListing, setFolderListing] = useState<FolderListing | null>(null);
   const [folderLoading, setFolderLoading] = useState(false);
   const [folderError, setFolderError] = useState<string | null>(null);
-  const [uploadingZip, setUploadingZip] = useState(false);
   const [meshFilter, setMeshFilter] = useState("all");
   const [shaderFilter, setShaderFilter] = useState("all");
   const [materialFilter, setMaterialFilter] = useState("all");
@@ -204,40 +197,6 @@ export default function Home() {
     setFolderOpen(false);
     setSceneId(null);
     await loadStudy(path);
-  }
-
-  async function uploadZip(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-
-    if (!file) {
-      return;
-    }
-
-    setUploadingZip(true);
-    setError(null);
-
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData
-      });
-      const payload = (await response.json()) as UploadResponse;
-
-      if (!response.ok || !payload.root) {
-        throw new Error(payload.error ?? "Failed to upload zip");
-      }
-
-      setSceneId(null);
-      await loadStudy(payload.root);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to upload zip");
-    } finally {
-      setUploadingZip(false);
-    }
   }
 
   useEffect(() => {
@@ -435,11 +394,6 @@ export default function Home() {
               <FolderOpen size={16} />
               Browse
             </button>
-            <label className={`modeButton uploadButton ${uploadingZip ? "disabled" : ""}`}>
-              <Upload size={16} />
-              {uploadingZip ? "Uploading" : "Upload ZIP"}
-              <input type="file" accept=".zip,application/zip" onChange={uploadZip} disabled={uploadingZip} />
-            </label>
           </div>
         </section>
 

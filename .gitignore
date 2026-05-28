@@ -37,6 +37,3 @@ next-env.d.ts
 
 # logs
 *.log
-
-# uploaded datasets
-.viewer_uploads/
