@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, FolderOpen, Grid3X3, ImageIcon, RefreshCw, SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, FolderOpen, Grid3X3, ImageIcon, RefreshCw, SlidersHorizontal, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import type { ChangeEvent } from "react";
 import type { LightTypeEntry, ResultEntry, SceneEntry, StudyIndex } from "./types";
 
 const ASSET_PREFIX = "/api/asset/";
@@ -16,6 +17,11 @@ type FolderListing = {
   parent: string | null;
   directories: FolderEntry[];
   isSyntheticCt: boolean;
+  error?: string;
+};
+
+type UploadResponse = {
+  root?: string;
   error?: string;
 };
 
@@ -128,6 +134,7 @@ export default function Home() {
   const [folderListing, setFolderListing] = useState<FolderListing | null>(null);
   const [folderLoading, setFolderLoading] = useState(false);
   const [folderError, setFolderError] = useState<string | null>(null);
+  const [uploadingZip, setUploadingZip] = useState(false);
   const [meshFilter, setMeshFilter] = useState("all");
   const [shaderFilter, setShaderFilter] = useState("all");
   const [materialFilter, setMaterialFilter] = useState("all");
@@ -197,6 +204,40 @@ export default function Home() {
     setFolderOpen(false);
     setSceneId(null);
     await loadStudy(path);
+  }
+
+  async function uploadZip(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    setUploadingZip(true);
+    setError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: formData
+      });
+      const payload = (await response.json()) as UploadResponse;
+
+      if (!response.ok || !payload.root) {
+        throw new Error(payload.error ?? "Failed to upload zip");
+      }
+
+      setSceneId(null);
+      await loadStudy(payload.root);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload zip");
+    } finally {
+      setUploadingZip(false);
+    }
   }
 
   useEffect(() => {
@@ -319,6 +360,58 @@ export default function Home() {
     }
   }, [activeResultMethod, resultMethods]);
 
+  useEffect(() => {
+    function shouldIgnoreHotkey(target: EventTarget | null) {
+      return target instanceof HTMLElement && Boolean(target.closest("input, select, textarea, button"));
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (shouldIgnoreHotkey(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setLightIndex((value) => Math.max(value - 1, 0));
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setLightIndex((value) => Math.min(value + 1, Math.max((selectedScene?.lights.length ?? 1) - 1, 0)));
+        return;
+      }
+
+      if (!selectedScene || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) {
+        return;
+      }
+
+      const materialScenes = scenes
+        .filter((scene) => {
+          const sameMesh = scene.mesh === selectedScene.mesh;
+          const sameShader = scene.shader === selectedScene.shader;
+          const matchesMeshFilter = meshFilter === "all" || scene.mesh === meshFilter;
+          const matchesShaderFilter = shaderFilter === "all" || scene.shader === shaderFilter;
+          return sameMesh && sameShader && matchesMeshFilter && matchesShaderFilter;
+        })
+        .sort((a, b) => a.materialId.localeCompare(b.materialId) || a.id.localeCompare(b.id));
+
+      const currentIndex = materialScenes.findIndex((scene) => scene.id === selectedScene.id);
+      if (currentIndex < 0 || materialScenes.length <= 1) {
+        return;
+      }
+
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      const nextIndex = Math.min(Math.max(currentIndex + direction, 0), materialScenes.length - 1);
+      setMaterialFilter("all");
+      setSceneId(materialScenes[nextIndex].id);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [meshFilter, scenes, selectedScene, shaderFilter]);
+
   return (
     <main className="shell">
       <aside className="sidebar">
@@ -342,6 +435,11 @@ export default function Home() {
               <FolderOpen size={16} />
               Browse
             </button>
+            <label className={`modeButton uploadButton ${uploadingZip ? "disabled" : ""}`}>
+              <Upload size={16} />
+              {uploadingZip ? "Uploading" : "Upload ZIP"}
+              <input type="file" accept=".zip,application/zip" onChange={uploadZip} disabled={uploadingZip} />
+            </label>
           </div>
         </section>
 
