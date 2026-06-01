@@ -39,6 +39,7 @@ export type GroundTruthEntry = {
 };
 
 export type ResultEntry = {
+  transformSet: string;
   method: string;
   baseMethod: string;
   optimizedParams: string[];
@@ -69,8 +70,14 @@ export type SceneEntry = {
   lights: LightEntry[];
 };
 
+export type TransformSetEntry = {
+  id: string;
+  config: Record<string, string> | null;
+};
+
 export type StudyIndex = {
   root: string;
   generatedAt: string;
   scenes: SceneEntry[];
+  transformSets: TransformSetEntry[];
 };

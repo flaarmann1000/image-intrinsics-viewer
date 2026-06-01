@@ -317,6 +317,30 @@ h2 {
   grid-template-columns: auto minmax(0, 1fr);
 }
 
+.modeSwitch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.modeSwitch button {
+  height: 36px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.modeSwitch button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
 .angleReadout {
   min-width: 88px;
   display: grid;
@@ -406,14 +430,85 @@ h2 {
 
 figcaption {
   border-top: 1px solid var(--line);
-  padding: 10px 12px;
+  padding: 8px 10px 8px 12px;
   font-size: 13px;
   font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.captionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.captionRow > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.captionMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.captionMetric {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.captionMetricLabel {
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.captionMetricValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.cardToggle {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--panel-strong);
+  color: var(--muted);
+  border-radius: 5px;
+}
+
+.cardToggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
 }
 
 .detailsGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.detailsColumn {
+  display: flex;
+  flex-direction: column;
   gap: 14px;
 }
 
@@ -435,6 +530,103 @@ figcaption {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 14px;
+}
+
+.analysisPanel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.analysisHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+
+.analysisHeader h3 {
+  font-size: 20px;
+  margin-bottom: 0;
+}
+
+.analysisControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.estimationsControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.transformSetBadge {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.analysisChart {
+  display: grid;
+  gap: 8px;
+}
+
+.analysisRow {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: #fbfaf7;
+  color: var(--text);
+  border-radius: 7px;
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(180px, 1fr) minmax(86px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.analysisRow.active,
+.analysisRow:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.analysisMaterial {
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysisBarTrack {
+  height: 12px;
+  background: var(--panel-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.analysisBar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.analysisValue {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .componentHeader {
@@ -487,6 +679,44 @@ dd {
   text-transform: capitalize;
 }
 
+.lossPlot {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.lossPlotHeader,
+.lossPlotScale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lossPlotHeader span:first-child {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.lossPlot svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+  margin: 6px 0;
+  background: #fbfaf7;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.lossPlot polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .mutedText {
   color: var(--muted);
   font-size: 13px;
@@ -495,6 +725,281 @@ dd {
 .componentsPanel {
   min-width: 0;
   margin-top: 14px;
+}
+
+.componentPreview {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  max-width: 260px;
+}
+
+.noteInputRow {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 16px;
+}
+
+.noteInput {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.notesBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.modeSwitch button.active .notesBadge {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.notesPanel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.notesToolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-strong);
+}
+
+.notesToolbarSpacer {
+  flex: 1;
+}
+
+.notesCount {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.notesFilterRow th {
+  padding: 5px 8px;
+  background: var(--bg);
+}
+
+.notesFilterRow select {
+  width: 100%;
+  height: 28px;
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  min-width: 0;
+}
+
+.notesEmptyFilter {
+  padding: 18px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+.notesTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.notesTable th {
+  text-align: left;
+  padding: 9px 14px;
+  background: var(--panel-strong);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.notesTable td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.notesTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.notesRow {
+  cursor: pointer;
+}
+
+.notesRow:hover td {
+  background: var(--accent-soft);
+}
+
+.notesRow.starred td {
+  background: #fdf9ed;
+}
+
+.notesRow.starred:hover td {
+  background: #f9f0d0;
+}
+
+.noteStarCell {
+  width: 36px;
+  padding-right: 0 !important;
+}
+
+.noteSceneId {
+  display: block;
+  font-weight: 700;
+}
+
+.noteMeta {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.noteText {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noteDate {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.deleteNoteButton,
+.starNoteButton {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+
+.deleteNoteButton:hover {
+  border-color: #e6b3aa;
+  background: #fdf2f0;
+  color: #9f2f20;
+}
+
+.starNoteButton:hover {
+  border-color: #e8d9a0;
+  background: #fdf9ed;
+  color: #a07c10;
+}
+
+.starNoteButton.starred {
+  color: #c49a10;
+}
+
+.starNoteButton.starred:hover {
+  border-color: #e8d9a0;
+  background: #fdf9ed;
+  color: #9f7a08;
+}
+
+.sceneNotesList {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sceneNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 10px;
+  min-height: 38px;
+}
+
+.sceneNote.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sceneNote.starred {
+  border-color: #e8d9a0;
+  background: #fdf9ed;
+}
+
+.sceneNote.active.starred {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sceneNoteConfig {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--panel-strong);
+  color: var(--muted);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.sceneNoteConfig:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sceneNoteText {
+  flex: 1;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+  min-width: 0;
+}
+
+.sceneNoteText:hover {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.sceneNoteEditInput {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  padding: 0 8px;
+  font-size: 13px;
+  outline: none;
 }
 
 .componentList {
@@ -627,10 +1132,20 @@ dd {
   }
 
   .topbar,
-  .controlBand {
+  .controlBand,
+  .analysisHeader {
     align-items: stretch;
     grid-template-columns: 1fr;
     flex-direction: column;
+  }
+
+  .analysisControls,
+  .analysisRow {
+    grid-template-columns: 1fr;
+  }
+
+  .analysisValue {
+    text-align: left;
   }
 
   .viewerGrid,

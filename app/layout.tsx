@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Synthetic CT Study Viewer",
-  description: "Viewer for synthetic Cook-Torrance study exports"
+  title: "Decomposition Viewer",
+  description: "Viewer for synthetic CT / Phong study exports"
 };
 
 export default function RootLayout({
